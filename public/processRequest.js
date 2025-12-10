@@ -289,7 +289,9 @@ module.exports = function processRequest(
       Object.defineProperty(file, "capacitor", { value: capacitor });
 
       stream.pipe(capacitor);
-      upload.resolve(file);
+      stream.on("end", () => {
+        upload.resolve(file);
+      });
     });
 
     parser.once("filesLimit", () =>
