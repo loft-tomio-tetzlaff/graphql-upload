@@ -286,7 +286,15 @@ export default function processRequest(
         });
 
         stream.pipe(capacitor);
-        upload.resolve(file);
+                
+        // Wait for the stream to complete before resolving the upload promise
+        // This fixes the race condition where upload.resolve was called immediately
+        stream.on('end', () => {
+          // Only resolve if there were no errors and upload hasn't been handled yet
+          if (!fileError && !upload.file) {
+            upload.resolve(file);
+          }
+        });
       },
     );
 
